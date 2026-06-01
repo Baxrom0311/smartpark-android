@@ -59,6 +59,9 @@ fun SmartParkNavHost(navController: NavHostController) {
             LotsListScreen(
                 onLotClick = { lotId ->
                     navController.navigate(Routes.lotDetail(lotId))
+                },
+                onMyReservationsClick = {
+                    navController.navigate(Routes.MY_RESERVATIONS)
                 }
             )
         }
