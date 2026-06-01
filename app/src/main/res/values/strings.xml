@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">SmartPark</string>
+    <string name="login_title">Kirish</string>
+    <string name="register_title">Ro\'yxatdan o\'tish</string>
+    <string name="phone_label">Telefon raqam</string>
+    <string name="phone_placeholder">+998901234567</string>
+    <string name="password_label">Parol</string>
+    <string name="full_name_label">Ism familiya</string>
+    <string name="login_button">Kirish</string>
+    <string name="register_button">Ro\'yxatdan o\'tish</string>
+    <string name="have_account">Hisobingiz bormi? Kirish</string>
+    <string name="no_account">Hisobingiz yo\'qmi? Ro\'yxatdan o\'tish</string>
+    <string name="logout">Chiqish</string>
+    <string name="profile">Profil</string>
+    <string name="lots_title">Parkovkalar</string>
+    <string name="my_reservations">Mening bronlarim</string>
+    <string name="my_lots">Mening parkovkalarim</string>
+    <string name="reserve">Bron qilish</string>
+    <string name="end_reservation">Bronni tugatish</string>
+    <string name="cancel">Bekor qilish</string>
+    <string name="confirm">Tasdiqlash</string>
+    <string name="active">Aktiv</string>
+    <string name="history">Tarix</string>
+    <string name="loading">Yuklanmoqda…</string>
+    <string name="error_generic">Xatolik yuz berdi</string>
+</resources>
