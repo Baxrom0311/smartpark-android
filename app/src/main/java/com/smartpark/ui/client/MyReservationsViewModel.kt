@@ -28,13 +28,10 @@ class MyReservationsViewModel @Inject constructor(
     fun loadReservations() {
         viewModelScope.launch {
             _loading.value = true
-            try {
-                _reservations.value = repository.myReservations()
-            } catch (e: Exception) {
-                e.printStackTrace()
-            } finally {
-                _loading.value = false
-            }
+            repository.myReservations()
+                .onSuccess { _reservations.value = it }
+                .onFailure { it.printStackTrace() }
+            _loading.value = false
         }
     }
 }
