@@ -11,14 +11,19 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.smartpark.ui.auth.LoginScreen
 import com.smartpark.ui.auth.RegisterScreen
+import com.smartpark.ui.client.LotDetailScreen
 import com.smartpark.ui.client.LotsListScreen
+import com.smartpark.ui.client.ReservationDetailScreen
 import com.smartpark.ui.home.ProfileScreen
 import com.smartpark.ui.home.SessionState
 import com.smartpark.ui.home.SessionViewModel
+import com.smartpark.ui.owner.OwnerLotStatsScreen
 import com.smartpark.ui.owner.OwnerLotsScreen
 
 @Composable
@@ -49,8 +54,45 @@ fun SmartParkNavHost(navController: NavHostController) {
                 onLoginClick = { navController.popBackStack() }
             )
         }
-        composable(Routes.CLIENT_HOME) { LotsListScreen() }
-        composable(Routes.OWNER_HOME) { OwnerLotsScreen() }
+        composable(Routes.CLIENT_HOME) {
+            LotsListScreen(
+                onLotClick = { lotId ->
+                    navController.navigate(Routes.lotDetail(lotId))
+                }
+            )
+        }
+        composable(
+            route = Routes.LOT_DETAIL,
+            arguments = listOf(navArgument("lotId") { type = NavType.IntType })
+        ) {
+            LotDetailScreen(
+                onBack = { navController.popBackStack() },
+                onReserved = { reservationId ->
+                    navController.navigate(Routes.reservationDetail(reservationId)) {
+                        popUpTo(Routes.CLIENT_HOME)
+                    }
+                }
+            )
+        }
+        composable(
+            route = Routes.RESERVATION_DETAIL,
+            arguments = listOf(navArgument("reservationId") { type = NavType.IntType })
+        ) {
+            ReservationDetailScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Routes.OWNER_HOME) {
+            OwnerLotsScreen(
+                onLotClick = { lotId ->
+                    navController.navigate(Routes.ownerLotStats(lotId))
+                }
+            )
+        }
+        composable(
+            route = Routes.OWNER_LOT_STATS,
+            arguments = listOf(navArgument("lotId") { type = NavType.IntType })
+        ) {
+            OwnerLotStatsScreen(onBack = { navController.popBackStack() })
+        }
         composable(Routes.PROFILE) {
             ProfileScreen(
                 title = "Profil",

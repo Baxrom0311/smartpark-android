@@ -1,7 +1,7 @@
 package com.smartpark.data
 
 import com.smartpark.BuildConfig
-import com.smartpark.data.model.ParkingSlotDto
+import com.smartpark.data.model.SlotEventDto
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.channels.awaitClose
@@ -22,10 +22,11 @@ class SseClient @Inject constructor(
     private val json: Json
 ) {
     /**
-     * Subscribes to the SSE stream for a parking lot. Emits a [ParkingSlotDto]
-     * each time the backend publishes a slot status change.
+     * Subscribes to the SSE stream for a parking lot. Emits a [SlotEventDto]
+     * each time the backend publishes a slot status change. Heartbeat and
+     * "hello" events are filtered out.
      */
-    fun observeLot(lotId: Int): Flow<ParkingSlotDto> = callbackFlow {
+    fun observeLot(lotId: Int): Flow<SlotEventDto> = callbackFlow {
         val token = tokenStore.currentToken()
         val builder = Request.Builder()
             .url("${BuildConfig.API_BASE_URL}api/stream/parking-lots/$lotId")
@@ -42,9 +43,11 @@ class SseClient @Inject constructor(
                 type: String?,
                 data: String
             ) {
+                // Skip heartbeat/hello frames; only forward slot updates.
+                if (type == "heartbeat" || type == "hello") return
                 runCatching {
-                    json.decodeFromString(ParkingSlotDto.serializer(), data)
-                }.onSuccess { slot -> trySend(slot) }
+                    json.decodeFromString(SlotEventDto.serializer(), data)
+                }.onSuccess { event -> trySend(event) }
             }
 
             override fun onFailure(

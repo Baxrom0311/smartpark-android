@@ -3,16 +3,23 @@ package com.smartpark.data.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+/**
+ * Public lot representation returned by `GET /api/parking-lots`.
+ * Backed by the `LotPublicOut` Pydantic schema on the server, which
+ * always provides total/free/occupied/reserved slot counts.
+ */
 @Serializable
 data class ParkingLotDto(
     val id: Int,
     val name: String,
     val address: String? = null,
+    @SerialName("hourly_rate") val hourlyRate: Int,
     @SerialName("owner_id") val ownerId: Int? = null,
     @SerialName("is_active") val isActive: Boolean = true,
-    @SerialName("hourly_rate") val hourlyRate: Int,
-    @SerialName("free_count") val freeCount: Int = 0,
-    @SerialName("total_count") val totalCount: Int = 0
+    @SerialName("total_slots") val totalSlots: Int = 0,
+    @SerialName("free_slots") val freeSlots: Int = 0,
+    @SerialName("occupied_slots") val occupiedSlots: Int = 0,
+    @SerialName("reserved_slots") val reservedSlots: Int = 0
 )
 
 @Serializable
