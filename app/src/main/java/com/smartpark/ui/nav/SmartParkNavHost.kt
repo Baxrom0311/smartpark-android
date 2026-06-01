@@ -19,6 +19,7 @@ import com.smartpark.ui.auth.LoginScreen
 import com.smartpark.ui.auth.RegisterScreen
 import com.smartpark.ui.client.LotDetailScreen
 import com.smartpark.ui.client.LotsListScreen
+import com.smartpark.ui.client.MyReservationsScreen
 import com.smartpark.ui.client.ReservationDetailScreen
 import com.smartpark.ui.home.ProfileScreen
 import com.smartpark.ui.home.SessionState
@@ -79,6 +80,14 @@ fun SmartParkNavHost(navController: NavHostController) {
             arguments = listOf(navArgument("reservationId") { type = NavType.IntType })
         ) {
             ReservationDetailScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Routes.MY_RESERVATIONS) {
+            MyReservationsScreen(
+                onBack = { navController.popBackStack() },
+                onReservationClick = { reservationId ->
+                    navController.navigate(Routes.reservationDetail(reservationId))
+                }
+            )
         }
         composable(Routes.OWNER_HOME) {
             OwnerLotsScreen(
