@@ -37,6 +37,9 @@ interface SmartParkApi {
     @GET("api/parking-lots")
     suspend fun getParkingLots(): List<ParkingLotDto>
 
+    @GET("api/parking-lots/{id}")
+    suspend fun getLot(@Path("id") lotId: Int): ParkingLotDto
+
     @GET("api/parking-lots/{id}/slots")
     suspend fun getSlots(@Path("id") lotId: Int): List<ParkingSlotDto>
 

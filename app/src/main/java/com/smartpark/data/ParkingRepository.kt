@@ -16,6 +16,9 @@ class ParkingRepository @Inject constructor(
     suspend fun listLots(): Result<List<ParkingLotDto>> =
         runCatching { api.getParkingLots() }
 
+    suspend fun getLot(lotId: Int): Result<ParkingLotDto> =
+        runCatching { api.getLot(lotId) }
+
     suspend fun listSlots(lotId: Int): Result<List<ParkingSlotDto>> =
         runCatching { api.getSlots(lotId) }
 

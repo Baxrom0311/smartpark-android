@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 
 data class LotDetailUiState(
     val lotId: Int,
+    val lotName: String = "",
     val loading: Boolean = false,
     val slots: List<ParkingSlotDto> = emptyList(),
     val reserving: Boolean = false,
@@ -47,6 +48,9 @@ class LotDetailViewModel @Inject constructor(
     fun load() {
         _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
+            repository.getLot(lotId).onSuccess { lot ->
+                _state.update { it.copy(lotName = lot.name) }
+            }
             repository.listSlots(lotId).fold(
                 onSuccess = { slots ->
                     _state.update { it.copy(loading = false, slots = slots.sortedBy { s -> s.slotNumber }) }

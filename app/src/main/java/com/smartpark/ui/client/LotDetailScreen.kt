@@ -66,7 +66,7 @@ fun LotDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Slot ${state.lotId}") },
+                title = { Text(state.lotName.ifBlank { "Parkovka #${state.lotId}" }) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
