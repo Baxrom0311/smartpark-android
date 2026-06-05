@@ -69,7 +69,10 @@ class LotDetailViewModel @Inject constructor(
                 .collect { event ->
                     _state.update { current ->
                         val merged = current.slots.map { s ->
-                            if (s.id == event.slotId) s.copy(status = event.status) else s
+                            if (s.id == event.slotId) s.copy(
+                                status = event.status,
+                                lastDistanceCm = event.distanceCm ?: s.lastDistanceCm
+                            ) else s
                         }
                         current.copy(slots = merged)
                     }

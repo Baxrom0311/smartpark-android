@@ -23,7 +23,7 @@ class LotsListViewModel @Inject constructor(
     private val repository: ParkingRepository
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(LotsListUiState(loading = true))
+    private val _state = MutableStateFlow(LotsListUiState())
     val state: StateFlow<LotsListUiState> = _state.asStateFlow()
 
     init {
@@ -31,7 +31,7 @@ class LotsListViewModel @Inject constructor(
     }
 
     fun refresh() {
-        if (_state.value.loading && _state.value.lots.isNotEmpty()) return
+        if (_state.value.loading) return
         _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             repository.listLots().fold(

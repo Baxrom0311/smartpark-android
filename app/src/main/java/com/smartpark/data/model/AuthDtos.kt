@@ -5,9 +5,15 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class TokenResponse(
+    @SerialName("token") val token: TokenData,
+    @SerialName("user") val user: UserDto
+)
+
+@Serializable
+data class TokenData(
     @SerialName("access_token") val accessToken: String,
     @SerialName("token_type") val tokenType: String = "bearer",
-    @SerialName("user") val user: UserDto
+    @SerialName("expires_in") val expiresIn: Int = 0
 )
 
 @Serializable

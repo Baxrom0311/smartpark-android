@@ -18,7 +18,7 @@ class AuthRepository @Inject constructor(
     suspend fun login(phone: String, password: String): Result<UserSession> = runCatching {
         val response = api.login(LoginRequest(phone = phone, password = password))
         val session = UserSession(
-            token = response.accessToken,
+            token = response.token.accessToken,
             userId = response.user.id,
             phone = response.user.phone,
             fullName = response.user.fullName,

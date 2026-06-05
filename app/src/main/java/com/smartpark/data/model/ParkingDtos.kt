@@ -29,7 +29,8 @@ data class ParkingSlotDto(
     @SerialName("slot_number") val slotNumber: Int,
     @SerialName("sensor_id") val sensorId: String? = null,
     val status: String,
-    @SerialName("is_active") val isActive: Boolean = true
+    @SerialName("is_active") val isActive: Boolean = true,
+    @SerialName("last_distance_cm") val lastDistanceCm: Float? = null
 )
 
 @Serializable

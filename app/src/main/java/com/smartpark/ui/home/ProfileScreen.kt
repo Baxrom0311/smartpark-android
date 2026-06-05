@@ -4,9 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -24,13 +30,23 @@ import com.smartpark.R
 @Composable
 fun ProfileScreen(
     title: String,
+    onBack: () -> Unit = {},
     onLoggedOut: () -> Unit,
     viewModel: SessionViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(title) }) }
+        topBar = {
+            TopAppBar(
+                title = { Text(title) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Orqaga")
+                    }
+                }
+            )
+        }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -46,12 +62,24 @@ fun ProfileScreen(
                     Spacer(Modifier.height(4.dp))
                     Text(s.session.phone, style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(4.dp))
-                    Text("Rol: ${s.session.role}", style = MaterialTheme.typography.bodyMedium)
+                    val roleLabel = when (s.session.role) {
+                        "admin" -> "Administrator"
+                        "owner" -> "Parkovka egasi"
+                        "client" -> "Mijoz"
+                        else -> s.session.role
+                    }
+                    Text("Rol: $roleLabel", style = MaterialTheme.typography.bodyMedium)
                 }
                 else -> Text(stringResource(R.string.loading))
             }
             Spacer(Modifier.height(32.dp))
-            Button(onClick = { viewModel.logout(onLoggedOut) }) {
+            Button(
+                onClick = { viewModel.logout(onLoggedOut) },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error
+                )
+            ) {
                 Text(stringResource(R.string.logout))
             }
         }

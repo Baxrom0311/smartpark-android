@@ -62,6 +62,9 @@ fun SmartParkNavHost(navController: NavHostController) {
                 },
                 onMyReservationsClick = {
                     navController.navigate(Routes.MY_RESERVATIONS)
+                },
+                onProfileClick = {
+                    navController.navigate(Routes.PROFILE)
                 }
             )
         }
@@ -96,6 +99,9 @@ fun SmartParkNavHost(navController: NavHostController) {
             OwnerLotsScreen(
                 onLotClick = { lotId ->
                     navController.navigate(Routes.ownerLotStats(lotId))
+                },
+                onProfileClick = {
+                    navController.navigate(Routes.PROFILE)
                 }
             )
         }
@@ -108,6 +114,7 @@ fun SmartParkNavHost(navController: NavHostController) {
         composable(Routes.PROFILE) {
             ProfileScreen(
                 title = "Profil",
+                onBack = { navController.popBackStack() },
                 onLoggedOut = {
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(navController.graph.id) { inclusive = true }

@@ -175,11 +175,9 @@ private fun formatElapsed(startIso: String, endIso: String?, nowMillis: Long): S
 }
 
 private fun parseInstantMillis(iso: String): Long? = try {
-    // Backend may return "2024-01-01T12:00:00" (no offset) — append Z if missing.
-    val normalized = if (iso.endsWith("Z") || iso.contains("+") || iso.matches(Regex(".*-\\d{2}:\\d{2}$"))) {
-        iso
-    } else {
-        "${iso}Z"
+    val normalized = iso.replace(" ", "T").let { s ->
+        if (s.endsWith("Z") || s.contains("+") || s.matches(Regex(".*-\\d{2}:\\d{2}$"))) s
+        else "${s}Z"
     }
     Instant.parse(normalized).toEpochMilli()
 } catch (_: DateTimeParseException) {

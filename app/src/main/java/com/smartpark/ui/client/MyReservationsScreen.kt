@@ -30,9 +30,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartpark.data.model.ReservationDto
-import java.time.Instant
-import java.time.ZoneId
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,8 +41,7 @@ fun MyReservationsScreen(
     onReservationClick: (Int) -> Unit,
     viewModel: MyReservationsViewModel = hiltViewModel()
 ) {
-    val reservations by viewModel.reservations.collectAsStateWithLifecycle()
-    val loading by viewModel.loading.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -56,28 +55,57 @@ fun MyReservationsScreen(
             )
         }
     ) { padding ->
-        if (loading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(reservations) { reservation ->
-                    ReservationCard(
-                        reservation = reservation,
-                        onClick = { onReservationClick(reservation.id) }
-                    )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            when {
+                state.loading && state.reservations.isEmpty() -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) { CircularProgressIndicator() }
+                }
+                state.error != null && state.reservations.isEmpty() -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(24.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            state.error ?: "Xatolik yuz berdi",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                }
+                state.reservations.isEmpty() -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            "Sizda hali bronlar yo'q",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                }
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(state.reservations) { reservation ->
+                            ReservationCard(
+                                reservation = reservation,
+                                onClick = { onReservationClick(reservation.id) }
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -153,8 +181,11 @@ private fun statusColor(status: String) = when (status) {
 }
 
 private fun formatTime(iso: String): String {
-    val instant = Instant.parse(iso)
-    val formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
-        .withZone(ZoneId.systemDefault())
-    return formatter.format(instant)
+    return try {
+        val normalized = iso.replace(" ", "T").substringBefore("+").trimEnd('Z')
+        val ldt = LocalDateTime.parse(normalized, DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+        ldt.format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
+    } catch (_: DateTimeParseException) {
+        iso
+    }
 }

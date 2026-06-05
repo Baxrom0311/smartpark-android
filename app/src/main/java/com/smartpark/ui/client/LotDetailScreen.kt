@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +28,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,6 +48,7 @@ import com.smartpark.ui.theme.SlotFree
 import com.smartpark.ui.theme.SlotOccupied
 import com.smartpark.ui.theme.SlotReserved
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LotDetailScreen(
     onBack: () -> Unit,
@@ -76,7 +79,9 @@ fun LotDetailScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
-        Box(
+        PullToRefreshBox(
+            isRefreshing = state.loading && state.slots.isNotEmpty(),
+            onRefresh = { viewModel.load() },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
@@ -140,6 +145,12 @@ private fun SlotCell(slot: ParkingSlotDto, onClick: () -> Unit) {
         "reserved" -> SlotReserved
         else -> MaterialTheme.colorScheme.surfaceVariant
     }
+    val statusLabel = when (slot.status) {
+        "free" -> "Bo'sh"
+        "occupied" -> "Band"
+        "reserved" -> "Bron"
+        else -> slot.status
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -155,10 +166,17 @@ private fun SlotCell(slot: ParkingSlotDto, onClick: () -> Unit) {
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                slot.status,
-                color = Color.White,
+                statusLabel,
+                color = Color.White.copy(alpha = 0.85f),
                 style = MaterialTheme.typography.labelSmall
             )
+            slot.lastDistanceCm?.let { dist ->
+                Text(
+                    "${"%.1f".format(dist)} cm",
+                    color = Color.White.copy(alpha = 0.7f),
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
         }
     }
 }
